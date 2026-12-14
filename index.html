@@ -177,23 +177,24 @@ const ic=k=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[k]|
 const $=id=>document.getElementById(id);
 const hyd=r=>r.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));hyd(document);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fm=n=>{n=Math.floor(n);if(n<10000)return String(n);if(n<1e6)return (n/1e3).toFixed(n<1e5?1:0).replace(/\.0$/,'')+'K';return (n/1e6).toFixed(n<1e7?2:1).replace(/\.?0+$/,'')+'M'};
 const RANKS=[['SUB 3','S3'],['SUB 5','S5'],['LTN','LTN'],['MTN','MTN'],['HTN','HTN'],['Chadlite','CL'],['Chad','CH']];
-const NEED=[850,3500,8000,19000,20000,39000],NH=r=>NEED[r]||18000;
+const NEED=[320,950,2800,9000,100000,310000],NH=r=>NEED[r]||18000;
 const RR=[300,1050,3000,7500,18000,42000,70000];
 const HC=['#b78552','#6c7685','#aeb8c8','#e6b640','#8fd6e8','#dfe5ee','#c6f24a'];
-const UP={wood:1.25,forge:1.5,sledge:2,gold:2.5,diam:3.5,thor:5,chad:6};/* прогресс к Ascend за удар */
+const UP={wood:1.3,forge:1.8,sledge:2.6,gold:3.8,diam:5.5,thor:8,chad:12};/* прогресс к Ascend за удар */
 const ITEMS=[
-['wood','Деревянный молоток',0,70,'ham',2,1.1,'hammer'],['helm','Каска',0,40,'gear','w',.15,'helmet'],['shake','Протеиновый шейк',0,55,'gear','c',.15,'bottle'],
-['forge','Кузнечный молот',1,300,'ham',4,1.2,'hammer'],['mask','Охлаждающая маска',1,130,'gear','d',.5,'mask'],['creat','Креатин',1,170,'gear','c',.15,'bottle'],
-['sledge','Кувалда',2,800,'ham',8,1.3,'hammer'],['boxer','Боксёрский шлем',2,350,'gear','w',.15,'helmet'],['gel','Гелевые патчи',2,450,'gear','d',.5,'mask'],
-['hood','Худи Creeper',2,650,'gear','x',0,'hoodie'],['star','Чёрная звезда',2,400,'gear','d',0,'star'],['gold','Золотой молоток',3,2000,'ham',16,1.35,'hammer'],['gladh','Шлем гладиатора',3,900,'gear','w',.15,'helmet'],['prot','Спортпит Pro',3,1100,'gear','c',.2,'bottle'],
-['tee','Футболка Bone Daniel’s',4,2000,'gear','x',0,'shirt'],['diam','Алмазный молот',4,5000,'ham',32,1.4,'hammer'],['cryo','Криомаска',4,2200,'gear','d',.5,'mask'],['gain','Гейнер',4,2800,'gear','c',.2,'bottle'],
-['thor','Молот Тора',5,12000,'ham',64,1.45,'hammer'],['titan','Титановый шлем',5,5500,'gear','w',.1,'helmet'],['mega','Мегашейк',5,7000,'gear','c',.25,'bottle'],
-['chad','Молот Chad',6,30000,'ham',128,1.5,'hammer'],['elixir','Эликсир Chad',6,18000,'gear','c',.3,'bottle']
+['wood','Деревянный молоток',0,85,'ham',2,1.1,'hammer'],['helm','Каска',0,30,'gear','w',.1,'helmet'],['shake','Протеиновый шейк',0,25,'gear','c',.15,'bottle'],
+['forge','Кузнечный молот',1,600,'ham',3,1.2,'hammer'],['mask','Охлаждающая маска',1,240,'gear','d',.3,'mask'],['creat','Креатин',1,180,'gear','c',.25,'bottle'],
+['sledge','Кувалда',2,2500,'ham',5,1.3,'hammer'],['boxer','Боксёрский шлем',2,900,'gear','w',.18,'helmet'],['gel','Гелевые патчи',2,1000,'gear','d',.5,'mask'],
+['hood','Худи Creeper',2,1000,'gear','x',0,'hoodie'],['star','Чёрная звезда',2,650,'gear','d',0,'star'],['gold','Золотой молоток',3,13000,'ham',8,1.35,'hammer'],['gladh','Шлем гладиатора',3,4500,'gear','w',.26,'helmet'],['prot','Спортпит Pro',3,3800,'gear','c',.4,'bottle'],
+['tee','Футболка Bone Daniel’s',4,80000,'gear','x',0,'shirt'],['diam','Алмазный молот',4,210000,'ham',12,1.4,'hammer'],['cryo','Криомаска',4,83000,'gear','d',.8,'mask'],['gain','Гейнер',4,62000,'gear','c',.6,'bottle'],
+['thor','Молот Тора',5,920000,'ham',18,1.45,'hammer'],['titan','Титановый шлем',5,320000,'gear','w',.36,'helmet'],['mega','Мегашейк',5,280000,'gear','c',.9,'bottle'],
+['chad','Молот Chad',6,1500000,'ham',28,1.5,'hammer'],['elixir','Эликсир Chad',6,450000,'gear','c',1.5,'bottle']
 ].map(a=>({id:a[0],n:a[1],t:a[2],c:a[3],k:a[4],a:a[5],b:a[6],ic:a[7],u:UP[a[0]]||0}));
 const RUBBER={id:'rubber',n:'Резиновый молоток',t:0,c:0,k:'ham',a:1,b:1,ic:'hammer',u:1};
 const desc=i=>i.id=='star'?'В комбинации с худи-крипером, на всю жизнь остаешься ЛТНом!':i.a=='x'?'Одежда: подстраивается под фигуру любой оценки':i.k=='ham'?'+'+i.a+' монет и +'+i.u+' к Ascend за удар, отёк ×'+i.b:({c:'Монет за удар +',w:'Отёк копится медленнее на ',d:'Отёк спадает быстрее на '}[i.a])+Math.round(i.b*100)+'%';
-const icePrice=()=>Math.round(100*(1+.5*P.rank));
+const icePrice=()=>Math.max(20,Math.round(40*HM().a*(1+.5*P.rank)*cm()));
 const QT=[['hits','Нанеси {g} ударов',1],['coins','Заработай {g} монет',1.2],['swell','Доведи до отёка {g} раз',.9],['heal','Приложи лёд {g} раз',.8]];
 const ld=(k,d)=>{try{const v=JSON.parse(STORE.getItem(k));return v&&typeof v=='object'?Object.assign(d,v):d}catch(e){return d}};
 let S=ld('bs_shop',{coins:0,own:{rubber:1},ham:'rubber',gear:{}});
@@ -202,7 +203,7 @@ if(S.own&&S.own.suit){S.coins=(S.coins||0)+14000;delete S.own.suit}if(S.gear)del
 let P=ld('bs_prog',{hits:0,rank:0,swell:0,lock:0,at:Date.now(),qn:0,q:[],st:{}});
 P.st=Object.assign({hits:0,asc:0,swells:0,coins:0,heals:0},P.st);
 P.swell=Math.max(0,P.swell-(Date.now()-P.at)/1000*3.5);if(P.lock&&P.swell<=0)P.lock=0;
-const QCD=3*3600000,QH=[150,300,450,600,750,900,900],QC=[1.2,6,21,54,134,336,870],RQ=[300,1000,2500,5000,9000,16000,30000]; /* пауза между наборами заданий; цели по ударам для каждой оценки */
+const QCD=3*3600000,QH=[200,450,1000,1050,1200,1400,1500],QC=[1.5,5,10,23,49,100,250],RQ=[700,3500,9700,31500,93000,220000,300000]; /* пауза между наборами заданий; цели по ударам для каждой оценки */
 const newQ=avoid=>{const pool=QT.filter(t=>!avoid.includes(t[0])),t=pool[Math.floor(Math.random()*pool.length)]||QT[0],r=Math.min(P.rank,6),f=1+.1*Math.min(P.qn||0,5);const g={hits:QH[r],coins:QH[r]*QC[r],swell:3+r,heal:3}[t[0]];return{k:t[0],g:Math.max(1,Math.round(g*(t[0]=='swell'||t[0]=='heal'?1:f))),r:Math.round(RQ[r]*.25*t[2]*f/5)*5,p:0,d:0}};
 while(P.q.length<3)P.q.push(newQ(P.q.map(q=>q.k)));
 const qDone=()=>P.q.length>=3&&P.q.every(q=>q.d);
@@ -536,7 +537,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout
 function draw(){
   const r=P.rank,sw=P.swell;
   if(lr!=r){lr=r;look(r)}
-  $('coins').textContent=S.coins;$('coins2').textContent=S.coins;
+  $('coins').textContent=fm(S.coins);$('coins2').textContent=fm(S.coins);
   $('rk').textContent=RANKS[r][1];
   const need=r<6?NEED[r]:1;
   $('hf').style.width=(r<6?clamp(P.hits/need*100,0,100):100)+'%';
@@ -630,19 +631,19 @@ function rShop(){
   const g=$('shop');g.innerHTML='';
   const hd=(t,lk)=>{const h=document.createElement('div');h.className='tier'+(lk?' lk':'');h.innerHTML=t;g.append(h)};
   hd('Расходники');
-  const ip=icePrice(),ib=card('ice','Лёд','Снимает 35% отёка. Цена растёт с оценкой',ic('coin')+' '+ip,false);ib.disabled=S.coins<ip||P.swell<5;ib.onclick=e=>buy({k:'ice',c:ip},e);g.append(ib);
+  const ip=icePrice(),ib=card('ice','Лёд','Снимает 35% отёка. Цена растёт вместе с доходом',ic('coin')+' '+fm(ip),false);ib.disabled=S.coins<ip||P.swell<5;ib.onclick=e=>buy({k:'ice',c:ip},e);g.append(ib);
   RANKS.forEach((r,t)=>{
     const lk=t>P.rank;hd(r[0]+(lk?' <span>откроется на этой оценке</span>':''),lk);
-    ITEMS.filter(i=>i.t==t).sort((a,b)=>a.c-b.c).forEach(it=>{const own=S.own[it.id];const b=card(it.ic,it.n,desc(it),own?'Куплено':lk?'С оценки '+r[0]:ic('coin')+' '+it.c,false);b.disabled=!!own||lk||S.coins<it.c;b.onclick=e=>buy(it,e);g.append(b)});
+    ITEMS.filter(i=>i.t==t).sort((a,b)=>a.c-b.c).forEach(it=>{const own=S.own[it.id];const b=card(it.ic,it.n,desc(it),own?'Куплено':lk?'С оценки '+r[0]:ic('coin')+' '+fm(it.c),false);b.disabled=!!own||lk||S.coins<it.c;b.onclick=e=>buy(it,e);g.append(b)});
   });
 }
 function qTimer(){const e=$('qtm');if(!e)return;if(!qDone()){e.textContent='Выполни все 3 задания и забери награды: через '+Math.round(QCD/3600000)+' ч откроется новый набор';return}const rem=Math.max(0,(P.qx||0)-Date.now()),h=Math.floor(rem/3600000),m=Math.floor(rem%3600000/60000),sc=Math.floor(rem%60000/1000);e.textContent='Новые задания через '+(h?h+' ч ':'')+m+' мин '+sc+' с'}
 function rQ(){
   const l=$('ql');l.innerHTML='<p class="hint" id="qtm"></p>';qTimer();
   P.q.forEach((q,i)=>{
-    const t=QT.find(x=>x[0]==q.k)[1].replace('{g}',q.g),done=q.p>=q.g&&!q.d;
+    const t=QT.find(x=>x[0]==q.k)[1].replace('{g}',fm(q.g)),done=q.p>=q.g&&!q.d;
     const r=document.createElement('div');r.className='qrow'+(done||q.d?' done':'');
-    r.innerHTML='<div class="qt"><b>'+t+'</b><span>'+(q.d?'Получено':q.p+'/'+q.g)+'</span></div><div class="pb"><div style="width:'+q.p/q.g*100+'%"></div></div><div class="qr">Награда: '+ic('coin')+' '+q.r+'</div>';
+    r.innerHTML='<div class="qt"><b>'+t+'</b><span>'+(q.d?'Получено':fm(q.p)+'/'+fm(q.g))+'</span></div><div class="pb"><div style="width:'+q.p/q.g*100+'%"></div></div><div class="qr">Награда: '+ic('coin')+' '+fm(q.r)+'</div>';
     if(done){const b=document.createElement('button');b.className='cta s';b.textContent='Забрать награду';b.onclick=()=>{S.coins+=q.r;P.st.coins+=q.r;q.d=1;refreshQ();save();draw();rQ()};r.append(b)}
     l.append(r);
   });
@@ -651,7 +652,7 @@ function rProf(){
   const l=$('pl'),r=P.rank,s=P.st;
   l.innerHTML='<div class="rankbig">'+RANKS[r][0]+'</div><div class="ladder">'+RANKS.map((x,i)=>'<span class="'+(i<r?'p':i==r?'c':'')+'">'+x[0]+'</span>').join('')+'</div>'+
   (r<6?'<p class="hint">До Ascend: '+Math.floor(Math.min(P.hits,NEED[r]))+'/'+NEED[r]+' очков (каждый молоток даёт своё число очков за удар). Ascend делается кнопкой на главном экране. Монеты обнулятся, молотки и вещи сохранятся, оценка вырастет на ступень.</p>':'<p class="hint">Максимальная оценка. Ты Chad.</p>')+
-  '<div class="row"><span>Ударов за всё время</span><b>'+s.hits+'</b></div><div class="row"><span>Ascend</span><b>'+s.asc+'</b></div><div class="row"><span>Отёков</span><b>'+s.swells+'</b></div><div class="row"><span>Вылечено</span><b>'+s.heals+'</b></div><div class="row"><span>Монет заработано</span><b>'+s.coins+'</b></div>';
+  '<div class="row"><span>Ударов за всё время</span><b>'+s.hits+'</b></div><div class="row"><span>Ascend</span><b>'+s.asc+'</b></div><div class="row"><span>Отёков</span><b>'+s.swells+'</b></div><div class="row"><span>Вылечено</span><b>'+s.heals+'</b></div><div class="row"><span>Монет заработано</span><b>'+fm(s.coins)+'</b></div>';
 }
 function rItems(){
   ['ham','w','d','c','x'].forEach(k=>$('sb-'+k).classList.toggle('on',sub==k));
@@ -746,29 +747,33 @@ function cityRender(){
   const mb=cs.querySelector('#mbtn');if(mb)mb.onclick=()=>{cityMembers();$('cov').hidden=false};
   if(ok)citySync();
 }
+const DEMO=[['kira',7,'True Adam'],['Мартин',5],['goffren',4],['Лелуш император',2]]; /* показывается, пока нет базы или вне Telegram */
 async function cityMembers(){
   const l=$('cl'),u=tgu();l.innerHTML='';
   const hint=t=>{const p=document.createElement('p');p.className='hint';p.textContent=t;l.append(p)};
-  if(!u){hint('Откройте игру в Telegram, чтобы войти в город.');return}
-  if(!CITY_DB){hint('Город пока не подключён к базе данных.');return}
+  if(!u||!CITY_DB){demo();return}
   hint('Загрузка…');
   await citySync();
-  let d;try{const r=await fetch(CITY_DB+'/city.json');d=await r.json()}catch(e){l.innerHTML='';hint('Не удалось загрузить список. Попробуйте позже.');return}
+  let d;try{const r=await fetch(CITY_DB+'/city.json');d=await r.json()}catch(e){l.innerHTML='';demo();return}
   l.innerHTML='';
   const a=Object.keys(d||{}).map(k=>Object.assign({id:k},d[k])).filter(m=>m&&typeof m.r=='number'&&m.r>=4&&m.r<=6)
     .sort((x,y)=>y.r-x.r||(x.t||0)-(y.t||0));
+  if(a.length)show(a);else demo();
+  function demo(){l.innerHTML='';show(DEMO.map((d,i)=>({id:'d'+i,n:d[0],r:d[1],l:d[2],t:i})).sort((x,y)=>y.r-x.r||x.t-y.t))}
+  function show(a){
   hint('Участников: '+a.length);
   a.forEach(m=>{
-    const row=document.createElement('div');row.className='mem'+(String(m.id)==String(u.id)?' me':'');
+    const row=document.createElement('div');row.className='mem'+(u&&String(m.id)==String(u.id)?' me':'');
     const name=String(m.n||'Без имени').slice(0,40);
     let av;
     if(okPhoto(m.p)){av=document.createElement('img');av.src=m.p;av.referrerPolicy='no-referrer';av.alt='';av.onerror=()=>{const f=document.createElement('div');f.textContent=name.replace('@','')[0]||'?';av.replaceWith(f);f.className='av'}}
     else{av=document.createElement('div');av.textContent=name.replace('@','')[0]||'?'}
     av.classList.add('av');
     const t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');
-    b.textContent=name;s.textContent=RANKS[m.r][0];
+    b.textContent=name;s.textContent=m.l||RANKS[m.r][0];
     t.append(b,s);row.append(av,t);l.append(row);
   });
+  }
 }
 function setWorld(w){
   if(w=='city')cityRender();
