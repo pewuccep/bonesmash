@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Bonesmash Simulator</title>
 <meta name="claude:search" content="Мультяшный кликер про симулятор луксмаксинга. Тыкаешь по экрану, молоток бьёт блочного персонажа, копишь монеты, лечишь отёки, покупаешь молотки и делаешь Ascend, чтобы поднять оценку от SUB 3 до True Adam.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,7 @@
 <style>
 :root{--bg:#0e1116;--p1:#171b22;--p2:#222833;--line:#343c4b;--tx:#eef1f5;--mute:#97a1b3;--lime:#c6f24a;--red:#e0624f;--disp:'Unbounded','Golos Text',system-ui,sans-serif;--sans:'Golos Text',system-ui,sans-serif;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *,*::before,*::after{box-sizing:border-box}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{margin:0;background:radial-gradient(110% 60% at 50% 55%,#232b38 0%,#12161d 60%,#0b0d11 100%) fixed;color:var(--tx);font:400 16px/1.35 var(--sans);text-align:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 main{position:relative;max-width:440px;height:100%;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -491,6 +491,11 @@ function gear(f){
 const HM=()=>{const i=ITEMS.find(x=>x.id==S.ham);return i?Object.assign({col:HC[i.t]},i):Object.assign({col:'#8b93a1'},RUBBER)};
 const due=()=>P.rank<6&&P.hits>=NEED[P.rank];
 const tg=window.Telegram&&Telegram.WebApp;
+try{tg&&(tg.ready(),tg.expand(),tg.disableVerticalSwipes&&tg.disableVerticalSwipes())}catch(e){}
+/* запрет зума: щипок, двойной тап, жесты iOS */
+['gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&!e.target.closest('button'))e.preventDefault();lt=n},{passive:false});
 let lr=-1,ac=0,tab='s',sub='ham',lastDraw=0;
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function draw(){
