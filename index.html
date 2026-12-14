@@ -146,6 +146,7 @@ const RANKS=[['SUB 3','S3'],['SUB 5','S5'],['LTN','LTN'],['MTN','MTN'],['HTN','H
 const NEED=[300,700,1500,3000,6000,12000],NH=r=>NEED[r]||18000;
 const RR=[300,1050,3000,7500,18000,42000,70000];
 const HC=['#b78552','#6c7685','#aeb8c8','#e6b640','#8fd6e8','#dfe5ee','#c6f24a'];
+const UP={wood:1.25,forge:1.5,sledge:2,gold:2.5,diam:3.5,thor:5,chad:6};/* прогресс к Ascend за удар */
 const ITEMS=[
 ['wood','Деревянный молоток',0,70,'ham',2,1.1,'hammer'],['helm','Каска',0,40,'gear','w',.15,'helmet'],['shake','Протеиновый шейк',0,55,'gear','c',.15,'bottle'],
 ['forge','Кузнечный молот',1,300,'ham',4,1.2,'hammer'],['mask','Охлаждающая маска',1,130,'gear','d',.5,'mask'],['creat','Креатин',1,170,'gear','c',.15,'bottle'],
@@ -154,9 +155,9 @@ const ITEMS=[
 ['tee','Футболка Bone Daniel’s',4,2000,'gear','x',0,'shirt'],['diam','Алмазный молот',4,5000,'ham',32,1.4,'hammer'],['cryo','Криомаска',4,2200,'gear','d',.5,'mask'],['gain','Гейнер',4,2800,'gear','c',.2,'bottle'],
 ['thor','Молот Тора',5,12000,'ham',64,1.45,'hammer'],['titan','Титановый шлем',5,5500,'gear','w',.1,'helmet'],['mega','Мегашейк',5,7000,'gear','c',.25,'bottle'],
 ['chad','Молот Chad',6,30000,'ham',128,1.5,'hammer'],['elixir','Эликсир Chad',6,18000,'gear','c',.3,'bottle']
-].map(a=>({id:a[0],n:a[1],t:a[2],c:a[3],k:a[4],a:a[5],b:a[6],ic:a[7]}));
-const RUBBER={id:'rubber',n:'Резиновый молоток',t:0,c:0,k:'ham',a:1,b:1,ic:'hammer'};
-const desc=i=>i.id=='star'?'В комбинации с худи-крипером, на всю жизнь остаешься ЛТНом!':i.a=='x'?'Одежда: подстраивается под фигуру любой оценки':i.k=='ham'?'+'+i.a+' монет за удар, отёк ×'+i.b:({c:'Монет за удар +',w:'Отёк копится медленнее на ',d:'Отёк спадает быстрее на '}[i.a])+Math.round(i.b*100)+'%';
+].map(a=>({id:a[0],n:a[1],t:a[2],c:a[3],k:a[4],a:a[5],b:a[6],ic:a[7],u:UP[a[0]]||0}));
+const RUBBER={id:'rubber',n:'Резиновый молоток',t:0,c:0,k:'ham',a:1,b:1,ic:'hammer',u:1};
+const desc=i=>i.id=='star'?'В комбинации с худи-крипером, на всю жизнь остаешься ЛТНом!':i.a=='x'?'Одежда: подстраивается под фигуру любой оценки':i.k=='ham'?'+'+i.a+' монет и +'+i.u+' к Ascend за удар, отёк ×'+i.b:({c:'Монет за удар +',w:'Отёк копится медленнее на ',d:'Отёк спадает быстрее на '}[i.a])+Math.round(i.b*100)+'%';
 const icePrice=()=>Math.round(100*(1+.5*P.rank));
 const QT=[['hits','Нанеси {g} ударов',1],['coins','Заработай {g} монет',1.2],['swell','Доведи до отёка {g} раз',.9],['heal','Приложи лёд {g} раз',.8]];
 const ld=(k,d)=>{try{const v=JSON.parse(STORE.getItem(k));return v&&typeof v=='object'?Object.assign(d,v):d}catch(e){return d}};
@@ -166,11 +167,16 @@ if(S.own&&S.own.suit){S.coins=(S.coins||0)+14000;delete S.own.suit}if(S.gear)del
 let P=ld('bs_prog',{hits:0,rank:0,swell:0,lock:0,at:Date.now(),qn:0,q:[],st:{}});
 P.st=Object.assign({hits:0,asc:0,swells:0,coins:0,heals:0},P.st);
 P.swell=Math.max(0,P.swell-(Date.now()-P.at)/1000*3.5);if(P.lock&&P.swell<=0)P.lock=0;
-const newQ=avoid=>{const pool=QT.filter(t=>!avoid.includes(t[0])),t=pool[Math.floor(Math.random()*pool.length)]||QT[0],r=Math.min(P.rank,6),f=1+.1*Math.min(P.qn,8);const g={hits:NH(r)*.15,coins:RR[r]*.4,swell:2+r,heal:2}[t[0]];return{k:t[0],g:Math.max(1,Math.round(g*(t[0]=='swell'||t[0]=='heal'?1:f))),r:Math.round(RR[r]*.18*t[2]*f/5)*5,p:0}};
+const QCD=3*3600000,QH=[120,220,360,540,780,1080,1200]; /* пауза между наборами заданий; цели по ударам для каждой оценки */
+const newQ=avoid=>{const pool=QT.filter(t=>!avoid.includes(t[0])),t=pool[Math.floor(Math.random()*pool.length)]||QT[0],r=Math.min(P.rank,6),f=1+.1*Math.min(P.qn||0,5);const g={hits:QH[r],coins:RR[r]*.6,swell:3+r,heal:3}[t[0]];return{k:t[0],g:Math.max(1,Math.round(g*(t[0]=='swell'||t[0]=='heal'?1:f))),r:Math.round(RR[r]*.3*t[2]*f/5)*5,p:0,d:0}};
 while(P.q.length<3)P.q.push(newQ(P.q.map(q=>q.k)));
-const H12=43200000,MSK=10800000,qwin=()=>Math.floor((Date.now()+MSK)/H12);
-function refreshQ(){const w=qwin();if(P.qw===w)return false;P.qw=w;P.q=[];while(P.q.length<3)P.q.push(newQ(P.q.map(q=>q.k)));return true}
-if(P.qw===undefined)P.qw=qwin();else refreshQ();
+const qDone=()=>P.q.length>=3&&P.q.every(q=>q.d);
+function refreshQ(){
+  if(!qDone()){P.qx=0;return false}
+  if(!P.qx){P.qx=Date.now()+QCD;return false}
+  if(Date.now()<P.qx)return false;
+  P.qx=0;P.qn=(P.qn||0)+1;P.q=[];while(P.q.length<3)P.q.push(newQ(P.q.map(q=>q.k)));return true}
+refreshQ();
 const qp=(k,n)=>P.q.forEach(q=>{if(q.k==k&&q.p<q.g)q.p=Math.min(q.g,q.p+n)});
 const save=()=>{P.at=Date.now();STORE.setItem('bs_prog',JSON.stringify(P));STORE.setItem('bs_shop',JSON.stringify(S))};
 const eff=t=>ITEMS.reduce((a,i)=>a+(i.k=='gear'&&i.a==t&&S.gear[i.id]?i.b:0),0);
@@ -494,7 +500,7 @@ function draw(){
   $('rk').textContent=RANKS[r][1];
   const need=r<6?NEED[r]:1;
   $('hf').style.width=(r<6?clamp(P.hits/need*100,0,100):100)+'%';
-  $('ht').textContent=r<6?'Ascend '+Math.min(P.hits,need)+'/'+need:RANKS[r][0]+' · максимум';
+  $('ht').textContent=r<6?'Ascend '+Math.floor(Math.min(P.hits,need))+'/'+need:RANKS[r][0]+' · максимум';
   $('sf').style.width=sw+'%';
   $('stage').style.setProperty('--skb','#e6b793');
   $('stage').style.setProperty('--skin','#e6b793');
@@ -519,7 +525,7 @@ function mark(x,y){
 function anim(id,c){const e=$(id);e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)}
 function hit(x,y){
   const h=HM(),c=Math.round(h.a*(1+.5*P.rank)*cm());
-  S.coins+=c;P.hits++;P.st.hits++;P.st.coins+=c;qp('hits',1);qp('coins',c);
+  S.coins+=c;P.hits+=h.u;P.st.hits++;P.st.coins+=c;qp('hits',1);qp('coins',c);
   P.swell+=3.2*h.b*wm();
   if(P.swell>=100){P.swell=100;P.lock=1;P.st.swells++;qp('swell',1)}
   fx(x,y,'+'+c);anim('hammer','sw');anim('head','ouch');
@@ -555,7 +561,7 @@ document.addEventListener('pointerdown',e=>{
 });
 setInterval(()=>{
   const dt=(Date.now()-lastDraw)/1000;lastDraw=Date.now();
-  if(refreshQ()){save();toast('Задания обновились');if(!$('qov').hidden)rQ()}
+  if(refreshQ()){save();toast('Новые задания!');if(!$('qov').hidden)rQ()}
   if(!$('qov').hidden)qTimer();
   if(P.swell>0){P.swell=Math.max(0,P.swell-Math.min(dt,1)*decayRate());if(P.lock&&P.swell<=0)P.lock=0;draw()}
 },250);
@@ -589,21 +595,21 @@ function rShop(){
     ITEMS.filter(i=>i.t==t).sort((a,b)=>a.c-b.c).forEach(it=>{const own=S.own[it.id];const b=card(it.ic,it.n,desc(it),own?'Куплено':lk?'С оценки '+r[0]:ic('coin')+' '+it.c,false);b.disabled=!!own||lk||S.coins<it.c;b.onclick=e=>buy(it,e);g.append(b)});
   });
 }
-function qTimer(){const e=$('qtm');if(!e)return;const rem=Math.max(0,(qwin()+1)*H12-(Date.now()+MSK)),h=Math.floor(rem/3600000),m=Math.floor(rem%3600000/60000);e.textContent='Новые задания через '+h+' ч '+m+' мин'}
+function qTimer(){const e=$('qtm');if(!e)return;if(!qDone()){e.textContent='Выполни все 3 задания и забери награды: через '+Math.round(QCD/3600000)+' ч откроется новый набор';return}const rem=Math.max(0,(P.qx||0)-Date.now()),h=Math.floor(rem/3600000),m=Math.floor(rem%3600000/60000),sc=Math.floor(rem%60000/1000);e.textContent='Новые задания через '+(h?h+' ч ':'')+m+' мин '+sc+' с'}
 function rQ(){
   const l=$('ql');l.innerHTML='<p class="hint" id="qtm"></p>';qTimer();
   P.q.forEach((q,i)=>{
-    const t=QT.find(x=>x[0]==q.k)[1].replace('{g}',q.g),done=q.p>=q.g;
-    const r=document.createElement('div');r.className='qrow'+(done?' done':'');
-    r.innerHTML='<div class="qt"><b>'+t+'</b><span>'+q.p+'/'+q.g+'</span></div><div class="pb"><div style="width:'+q.p/q.g*100+'%"></div></div><div class="qr">Награда: '+ic('coin')+' '+q.r+'</div>';
-    if(done){const b=document.createElement('button');b.className='cta s';b.textContent='Забрать награду';b.onclick=()=>{S.coins+=q.r;P.st.coins+=q.r;P.q[i]=newQ(P.q.filter((_,j)=>j!=i).map(x=>x.k));P.qn++;save();draw();rQ()};r.append(b)}
+    const t=QT.find(x=>x[0]==q.k)[1].replace('{g}',q.g),done=q.p>=q.g&&!q.d;
+    const r=document.createElement('div');r.className='qrow'+(done||q.d?' done':'');
+    r.innerHTML='<div class="qt"><b>'+t+'</b><span>'+(q.d?'Получено':q.p+'/'+q.g)+'</span></div><div class="pb"><div style="width:'+q.p/q.g*100+'%"></div></div><div class="qr">Награда: '+ic('coin')+' '+q.r+'</div>';
+    if(done){const b=document.createElement('button');b.className='cta s';b.textContent='Забрать награду';b.onclick=()=>{S.coins+=q.r;P.st.coins+=q.r;q.d=1;refreshQ();save();draw();rQ()};r.append(b)}
     l.append(r);
   });
 }
 function rProf(){
   const l=$('pl'),r=P.rank,s=P.st;
   l.innerHTML='<div class="rankbig">'+RANKS[r][0]+'</div><div class="ladder">'+RANKS.map((x,i)=>'<span class="'+(i<r?'p':i==r?'c':'')+'">'+x[0]+'</span>').join('')+'</div>'+
-  (r<6?'<p class="hint">До Ascend: '+Math.min(P.hits,NEED[r])+'/'+NEED[r]+' ударов. Ascend делается кнопкой на главном экране. Монеты обнулятся, молотки и вещи сохранятся, оценка вырастет на ступень.</p>':'<p class="hint">Максимальная оценка. Ты Chad.</p>')+
+  (r<6?'<p class="hint">До Ascend: '+Math.floor(Math.min(P.hits,NEED[r]))+'/'+NEED[r]+' очков (каждый молоток даёт своё число очков за удар). Ascend делается кнопкой на главном экране. Монеты обнулятся, молотки и вещи сохранятся, оценка вырастет на ступень.</p>':'<p class="hint">Максимальная оценка. Ты Chad.</p>')+
   '<div class="row"><span>Ударов за всё время</span><b>'+s.hits+'</b></div><div class="row"><span>Ascend</span><b>'+s.asc+'</b></div><div class="row"><span>Отёков</span><b>'+s.swells+'</b></div><div class="row"><span>Вылечено</span><b>'+s.heals+'</b></div><div class="row"><span>Монет заработано</span><b>'+s.coins+'</b></div>';
 }
 function rItems(){
